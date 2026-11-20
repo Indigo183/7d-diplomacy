@@ -2,8 +2,8 @@
   {
     "piece": {
       "unit_type": "Army",
-      "location": {
-        "province": "POM",
+      "spot": {
+        "provincial_spot": "POM",
         "board_index": {
           "coordinate": {
             "real": 0,
@@ -15,7 +15,7 @@
     },
     "order_type": "MoveOrder",
     "action": {
-      "province": "BRU",
+      "provincial_spot": "BRU",
       "board_index": {
         "coordinate": {
           "real": 0,
