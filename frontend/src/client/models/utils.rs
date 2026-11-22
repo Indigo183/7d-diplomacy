@@ -132,7 +132,10 @@ pub struct BoardIndex {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Location {
+    #[serde(skip_serializing)]
     pub province: Province,
+    // TODO: sort out this mess
+    pub provincial_spot: Province,
     pub board_index: BoardIndex,
 }
 
@@ -144,6 +147,7 @@ pub enum UnitType {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Piece {
+    #[serde(rename = "spot")]
     pub location: Location,
     pub unit_type: UnitType,
 }

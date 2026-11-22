@@ -51,9 +51,13 @@ pub struct Convoys {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "order_type")]
 pub enum Order {
+    #[serde(rename = "HoldOrder")]
     Hold,
+    #[serde(rename = "MoveOrder")]
     Move(MoveOrder),
+    #[serde(rename = "SupportOrder")]
     Support(SupportOrder),
+    #[serde(rename = "ConvoyOrder")]
     Convoy(ConvoyOrder),
 }
 

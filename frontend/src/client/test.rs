@@ -20,7 +20,9 @@ pub async fn full_game_test() {
     );
 
     // Create new test game
-    let gm_token = create_game(DEFAULT_URL.clone(), GAME_ID).await.unwrap();
+    let gm_token = create_variant_game(DEFAULT_URL.clone(), GAME_ID, "romans")
+        .await
+        .unwrap();
     assert!(
         get_game_names(DEFAULT_URL.clone())
             .await
@@ -31,7 +33,7 @@ pub async fn full_game_test() {
     // Assert that created game is empty
     assert_eq!(
         get_game(DEFAULT_URL.clone(), GAME_ID).await.unwrap(),
-        BASE_MAP.clone(),
+        ROMANS_MAP.clone(),
     );
 
     // Register players
@@ -127,6 +129,7 @@ pub async fn full_game_test() {
             piece: Piece {
                 location: Location {
                     province: CAT.clone(),
+                    provincial_spot: CAT.clone(),
                     board_index: ORIGIN_BOARD_INDEX,
                 },
                 unit_type: UnitType::Army,
@@ -134,6 +137,7 @@ pub async fn full_game_test() {
             moves: Moves {
                 to: Location {
                     province: BRU.clone(),
+                    provincial_spot: BRU.clone(),
                     board_index: ORIGIN_BOARD_INDEX,
                 }
             },
@@ -146,6 +150,7 @@ pub async fn full_game_test() {
         piece: Piece {
             location: Location {
                 province: POM.clone(),
+                provincial_spot: POM.clone(),
                 board_index: ORIGIN_BOARD_INDEX,
             },
             unit_type: UnitType::Army,
@@ -153,6 +158,7 @@ pub async fn full_game_test() {
         moves: Moves {
             to: Location {
                 province: BRU.clone(),
+                provincial_spot: BRU.clone(),
                 board_index: ORIGIN_BOARD_INDEX,
             },
         },

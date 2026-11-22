@@ -9,6 +9,7 @@ use reqwest::header::CONTENT_TYPE;
 use reqwest::{Client, Url};
 use serde::ser::SerializeStruct;
 use serde::{Serialize, Serializer};
+use std::collections::HashMap;
 use std::fmt::{Display, Formatter};
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -115,7 +116,21 @@ pub async fn create_game(url: Url, id: &str) -> anyhow::Result<String> {
 
     let response = CLIENT
         .post(request_url)
-        .query(&[("id", id)])
+        .query(&[("id", id), ("variant", "classic")])
+        .send()
+        .await?
+        .error_for_status()?
+        .text()
+        .await?;
+
+    Ok(response)
+}
+pub async fn create_variant_game(url: Url, id: &str, variant_name: &str) -> anyhow::Result<String> {
+    let request_url = url.join("api/game/")?;
+
+    let response = CLIENT
+        .post(request_url)
+        .query(&[("id", id), ("variant", variant_name)])
         .send()
         .await?
         .error_for_status()?
@@ -183,6 +198,7 @@ pub async fn get_player_token(
 pub async fn get_game(url: Url, id: &str) -> anyhow::Result<GameState> {
     let request_url = url.join("api/game/")?.join(id)?;
 
+    dbg!(CLIENT.get(request_url.clone()).send().await?.text().await);
     let game = CLIENT
         .get(request_url)
         .send()
@@ -318,6 +334,37 @@ pub async fn get_token_access_log(
     let token_access = CLIENT
         .get(request_url)
         .bearer_auth(token)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+
+    Ok(token_access)
+}
+
+//-- /api/variants --//
+
+// PUT
+pub async fn recompute_variant_hashes(url: Url) -> anyhow::Result<HashMap<String, VariantHash>> {
+    let request_url = url.join(&format!("api/variants"))?;
+
+    let token_access = CLIENT
+        .get(request_url)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+
+    Ok(token_access)
+}
+// GET
+pub async fn get_variant_hashes(url: Url) -> anyhow::Result<HashMap<String, VariantHash>> {
+    let request_url = url.join(&format!("api/variants"))?;
+
+    let token_access = CLIENT
+        .get(request_url)
         .send()
         .await?
         .error_for_status()?
