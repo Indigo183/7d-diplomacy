@@ -64,7 +64,10 @@ class GamesResource @Inject constructor(
     @POST
     @ResponseStatus(201)
     @Produces(MediaType.TEXT_PLAIN)
-    fun createGame(@QueryParam("id") id: String, @QueryParam("variant") variant: String = "classic"): String {
+    fun createGame(
+        @QueryParam("id") id: String,
+        @DefaultValue("classic") @QueryParam("variant") variant: String
+    ): String {
         requireValidGameId(id)
         if (gameDAO.existingGame(id))
             throw ConflictException("game with this id already exists")
