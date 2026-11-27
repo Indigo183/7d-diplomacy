@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped
 import jakarta.enterprise.inject.Produces
 import jakarta.inject.Inject
 import nodomain.seven.dip.game.GameDAO
+import nodomain.seven.dip.game.SignUps
 import nodomain.seven.dip.game.newTestGame
 import java.io.BufferedOutputStream
 import java.io.FileOutputStream
@@ -20,7 +21,7 @@ class FilePathService @Inject constructor(val filePath: Path) {
         if (!Files.exists(filePath.resolve("security"))) setupFiles(filePath)
         if (!Files.exists(gameDataPath)) Files.createDirectory(gameDataPath)
         if (!Files.exists(gameDataPath.resolve(Path("testGame", "gameObject.ser")))) {
-            GameDAO(this).createAndSave("testGame", newTestGame())
+            GameDAO(this).createAndSave("testGame", newTestGame(), SignUps(countries = listOf(), variant = "Romans"))
         }
     }
 
