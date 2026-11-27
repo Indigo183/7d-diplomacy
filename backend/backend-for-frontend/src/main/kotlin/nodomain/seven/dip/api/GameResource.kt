@@ -59,7 +59,11 @@ class GamesResource @Inject constructor(
     fun game(@PathParam("id") id: String) = gameResource.with(id)
 
     @GET
-    fun getGameNames(): Collection<String> = gameDAO.allGames()
+    fun getGameNames(
+        @DefaultValue("false") @QueryParam("includeVariants") includeVariants: Boolean
+    ): Collection<String> = if (includeVariants) {
+        gameDAO.allGames().map { "$it: ${gameDAO.loadSignUps(it).variant}" }
+    } else gameDAO.allGames()
 
     @POST
     @ResponseStatus(201)
