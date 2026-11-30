@@ -1,79 +1,59 @@
-use crate::models::*;
+use crate::client;
 
 use dioxus::prelude::*;
-use tokio::time::{Duration, sleep};
+
+const PLACEHOLDER_LINK: &'static str = "http://localhost:9090/";
 
 const THROBBER: Asset = asset!("/assets/styling/throbber.css"); //OwO
 const HEADER_SVG: Asset = asset!("/assets/header.svg");
-
-async fn load_game(
-    game_link: String,
-    mut is_loading: Signal<bool>,
-    mut loaded: Signal<bool>,
-) -> Result<GameConfig, &'static str> {
-    is_loading.set(true);
-
-    sleep(Duration::from_secs(2)).await;
-
-    is_loading.set(false);
-    loaded.set(true);
-    Ok(GameConfig::builder()
-        .with_name(String::from("5D \"Double Trouble\" Diplomacy"))
-        .with_link(game_link)
-        .build())
-}
 
 /// The menu for joining a new game remotely.
 #[component]
 pub fn JoinNewGame() -> Element {
     let mut game_link = use_signal(|| String::new());
-    let mut game_config: Signal<Option<GameConfig>> = use_signal(|| None);
 
-    // apparently don't need to be mutable???
-    let is_loading = use_signal(|| false);
-    let loaded = use_signal(|| false);
+    let mut is_loading = use_signal::<bool>(|| false);
+    let mut err = use_signal::<Option<String>>(|| None);
 
     rsx! {
         document::Link { rel: "stylesheet", href: THROBBER }
         div { class: "menu",
+            onmousedown: move |_| err.set(None),
+            onkeydown: move |_| err.set(None),
             img { src: HEADER_SVG, id: "header" }
             div { class: "menu-options",
                 if is_loading() {
                     span { class: "loader" }
-                } else if !loaded() {
-                    input {
-                        placeholder: "https://example.org:9090/",
+                } else {
+                    input { class: "m-auto hover:bg-gray-800 rounded-[10] flex justify-between w-[90vw] py-2 border",
+                        placeholder: PLACEHOLDER_LINK,
                         oninput: move |event| game_link.set(event.value()),
                         onkeydown: move |event| async move {
                             if event.key() == Key::Enter {
-                                game_config.set(load_game(game_link(), is_loading, loaded).await.ok());
+                                is_loading.set(true);
+
+                                let result = async {
+                                    let game_link = game_link();
+                                    let game_link = match &*game_link { // force deref for type reasons
+                                        "" => PLACEHOLDER_LINK,
+                                        x => x,
+                                    };
+                                    client::get_game_names_with_variants(game_link.parse()?).await
+                                }.await;
+
+                                match result {
+                                    Ok(games) => { use_navigator().push("yo"); },
+                                    Err(e) => { err.set(Some(e.to_string())); },
+                                }
+
+                                is_loading.set(false);
                             }
                         },
                     }
-                } else {
-                    div {
-                        div { class: "left-col", "Name" }
-                        div { class: "right-col", {game_config.read().as_ref().unwrap().name.clone()} }
-                    }
-                    div {
-                        div { class: "left-col", "Variant" }
-                        div { class: "right-col",
-                            {game_config.read().as_ref().unwrap().variant.name.clone()}
-                        }
-                    }
-                    div {
-                        if let Some(time_travel) = game_config
-                            .read()
-                            .as_ref()
-                            .unwrap()
-                            .variant
-                            .time_travel_details
-                            .time_travel()
-                        {
-                            div { class: "left-col", "Adjacencies" }
-                            div { class: "right-col",
-                                { format!("{}", time_travel.adjacencies) }
-                            }
+
+                    if let Some(e) = err() {
+                        p { class: "text-red-600",
+                            "ERROR: {e}"
                         }
                     }
                 }
