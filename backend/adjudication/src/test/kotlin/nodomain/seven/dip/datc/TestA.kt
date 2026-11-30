@@ -47,12 +47,12 @@ object TestA: WithAssertionsDATC {
 
     @Test
     fun `6_A_6 TEST CASE, ORDERING A UNIT OF ANOTHER COUNTRY`() {
-        val franceHasAnArmyInParis: Setup = mapOf(origin A LON to England)
+        val englandHasFleetLondon: Setup = mapOf(origin A LON to England)
 
         """
         |Germany:
         |F London - North Sea
-        |""".parse().adjudicateAsDATC(setup = {franceHasAnArmyInParis}, expectAllOrderToBeValid = false).andAssertThatNothingMoved()
+        |""".parse().adjudicateAsDATC(setup = {englandHasFleetLondon}, expectAllOrderToBeValid = false).andAssertThatNothingMoved()
     }
 
     //6.A.7. TEST CASE, ONLY ARMIES CAN BE CONVOYED

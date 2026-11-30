@@ -59,12 +59,19 @@ class GamesResource @Inject constructor(
     fun game(@PathParam("id") id: String) = gameResource.with(id)
 
     @GET
-    fun getGameNames(): Collection<String> = gameDAO.allGames()
+    fun getGameNames(
+        @DefaultValue("false") @QueryParam("include-variants") includeVariants: Boolean
+    ): Collection<String> = if (includeVariants) {
+        gameDAO.allGames().map { "$it: ${gameDAO.loadSignUps(it).variant}" }
+    } else gameDAO.allGames()
 
     @POST
     @ResponseStatus(201)
     @Produces(MediaType.TEXT_PLAIN)
-    fun createGame(@QueryParam("id") id: String, @QueryParam("variant") variant: String = "classic"): String {
+    fun createGame(
+        @QueryParam("id") id: String,
+        @DefaultValue("classic") @QueryParam("variant") variant: String
+    ): String {
         requireValidGameId(id)
         if (gameDAO.existingGame(id))
             throw ConflictException("game with this id already exists")
