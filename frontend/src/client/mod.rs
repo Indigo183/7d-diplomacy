@@ -109,6 +109,29 @@ pub async fn get_game_names(url: Url) -> anyhow::Result<Vec<String>> {
 
     Ok(game_names)
 }
+pub async fn get_game_names_with_variants(url: Url) -> anyhow::Result<Vec<(String, String)>> {
+    let request_url = url.join("api/game")?;
+
+    let game_names = CLIENT
+        .get(request_url)
+        .query(&[("include-variants", true)])
+        .send()
+        .await?
+        .error_for_status()?
+        .json::<Vec<String>>()
+        .await?
+        .into_iter()
+        .map(|mut str| {
+            // TODO: redo backend to do this in a more foolproof manner
+            let mid = str.rfind(": ").unwrap();
+            let variant = str.split_off(mid + 2); // easier to truncate than remove prefix
+            str.truncate(mid);
+            (str, variant)
+        })
+        .collect();
+
+    Ok(game_names)
+}
 
 // POST
 pub async fn create_game(url: Url, id: &str) -> anyhow::Result<String> {
