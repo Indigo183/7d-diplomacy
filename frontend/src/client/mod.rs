@@ -221,7 +221,6 @@ pub async fn get_player_token(
 pub async fn get_game(url: Url, id: &str) -> anyhow::Result<GameState> {
     let request_url = url.join("api/game/")?.join(id)?;
 
-    dbg!(CLIENT.get(request_url.clone()).send().await?.text().await);
     let game = CLIENT
         .get(request_url)
         .send()
